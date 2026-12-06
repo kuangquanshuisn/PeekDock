@@ -1,5 +1,6 @@
 import {
   DEFAULT_SETTINGS,
+  isSiteEnabled,
   maskHeaders,
   maskSensitiveData,
   type ApiRecord,
@@ -25,7 +26,11 @@ const aiReadIds = new Set<string>();
 // 已连接的 Side Panel 端口
 const sidePanelPorts = new Set<chrome.runtime.Port>();
 
+const BADGE_OFF_COLOR = '#89909e';
+
 let currentSettings: ExtensionSettings = structuredClone(DEFAULT_SETTINGS);
+let settingsLoaded = false;
+let settingsLoadPromise: Promise<ExtensionSettings> | null = null;
 let mcpSocket: WebSocket | null = null;
 let mcpConnected = false;
 let mcpReconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -55,17 +60,30 @@ async function loadSettings(): Promise<ExtensionSettings> {
     | Partial<ExtensionSettings>
     | undefined;
   currentSettings = mergeSettings(raw);
+  settingsLoaded = true;
   if (!data[STORAGE_KEY_SETTINGS] && data[LEGACY_STORAGE_KEY_SETTINGS]) {
     await chrome.storage.local.set({ [STORAGE_KEY_SETTINGS]: currentSettings });
   }
   return currentSettings;
 }
 
+function ensureSettingsLoaded(): Promise<ExtensionSettings> {
+  if (settingsLoaded) return Promise.resolve(currentSettings);
+  if (!settingsLoadPromise) {
+    settingsLoadPromise = loadSettings().finally(() => {
+      settingsLoadPromise = null;
+    });
+  }
+  return settingsLoadPromise;
+}
+
 async function saveSettings(next: ExtensionSettings): Promise<void> {
   currentSettings = mergeSettings(next);
+  settingsLoaded = true;
   await chrome.storage.local.set({ [STORAGE_KEY_SETTINGS]: currentSettings });
   broadcastToSidePanels({ type: 'settings_changed', settings: currentSettings });
   syncMcpConnection();
+  void refreshAllTabBadges();
 }
 
 function broadcastToSidePanels(event: SidePanelPushEvent): void {
@@ -201,7 +219,10 @@ function extractTabInfo(tab?: chrome.tabs.Tab): ActiveTabInfo | null {
   const url = tab.url || '';
   let host = '';
   try {
-    host = new URL(url).host;
+    const parsed = new URL(url);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      host = parsed.host;
+    }
   } catch {
     host = '';
   }
@@ -211,6 +232,41 @@ function extractTabInfo(tab?: chrome.tabs.Tab): ActiveTabInfo | null {
     host,
     title: tab.title || ''
   };
+}
+
+async function updateTabBadge(tab?: chrome.tabs.Tab | null): Promise<void> {
+  if (!tab || tab.id === undefined) return;
+  await ensureSettingsLoaded();
+  const tabId = tab.id;
+  const info = extractTabInfo(tab);
+  const enabled = Boolean(info?.host && isSiteEnabled(info.host, currentSettings.rules));
+
+  await Promise.all([
+    chrome.action.setBadgeText({ tabId, text: enabled ? '' : 'OFF' }),
+    chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_OFF_COLOR }),
+    chrome.action.setTitle({
+      tabId,
+      title: enabled ? `PeekDock · 监听中 (${info!.host})` : 'PeekDock · 未开启监听'
+    })
+  ]).catch(() => {
+    // 标签页可能在异步更新期间已关闭，忽略错误
+  });
+}
+
+async function refreshAllTabBadges(): Promise<void> {
+  await ensureSettingsLoaded();
+  await Promise.all([
+    chrome.action.setBadgeText({ text: 'OFF' }),
+    chrome.action.setBadgeBackgroundColor({ color: BADGE_OFF_COLOR }),
+    chrome.action.setTitle({ title: 'PeekDock · 未开启监听' })
+  ]).catch(() => {});
+
+  try {
+    const tabs = await chrome.tabs.query({});
+    await Promise.all(tabs.map((tab) => updateTabBadge(tab)));
+  } catch {
+    // ignore
+  }
 }
 
 async function getCurrentActiveTab(): Promise<ActiveTabInfo | null> {
@@ -224,12 +280,23 @@ chrome.runtime.onInstalled.addListener(() => {
   void loadSettings().then(() => {
     void chrome.storage.local.set({ [STORAGE_KEY_SETTINGS]: currentSettings });
     syncMcpConnection();
+    void refreshAllTabBadges();
+  });
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  void loadSettings().then(() => {
+    syncMcpConnection();
+    void refreshAllTabBadges();
   });
 });
 
 // Service Worker 唤醒时加载设置并恢复连接
 void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-void loadSettings().then(() => syncMcpConnection());
+void ensureSettingsLoaded().then(() => {
+  syncMcpConnection();
+  void refreshAllTabBadges();
+});
 
 // Side Panel 长连接
 chrome.runtime.onConnect.addListener((port) => {
@@ -263,9 +330,15 @@ chrome.runtime.onConnect.addListener((port) => {
   });
 });
 
-// 监听当前标签页切换 -> 通知侧边栏跟随
+// 监听新建标签页 -> 初始化角标状态
+chrome.tabs.onCreated.addListener((tab) => {
+  void updateTabBadge(tab);
+});
+
+// 监听当前标签页切换 -> 通知侧边栏跟随并同步角标
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   void chrome.tabs.get(tabId).then((tab) => {
+    void updateTabBadge(tab);
     const info = extractTabInfo(tab);
     if (!info) return;
     broadcastToSidePanels({
@@ -278,6 +351,9 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 
 // 监听标签页刷新 / 导航
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url || changeInfo.status === 'loading' || changeInfo.status === 'complete') {
+    void updateTabBadge(tab);
+  }
   if (changeInfo.status === 'loading' && changeInfo.url) {
     if (currentSettings.copy.preserveLog) {
       if ((tabRecords.get(tabId)?.length ?? 0) > 0) {
@@ -299,6 +375,11 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       });
     }
   }
+});
+
+// 监听预渲染标签页替换 -> 同步新标签页角标
+chrome.tabs.onReplaced.addListener((addedTabId) => {
+  void chrome.tabs.get(addedTabId).then((tab) => updateTabBadge(tab)).catch(() => {});
 });
 
 // 监听标签页关闭 -> 释放内存

@@ -423,7 +423,7 @@ export default function App() {
               [
                 ['all', `全部 (${records.length})`],
                 ['error', `异常 (${errorCount})`],
-                ['ai', `🤖 (${aiCount})`]
+                ['ai', `标记 (${aiCount})`]
               ] as const
             ).map(([k, label]) => (
               <button
