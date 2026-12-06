@@ -6,8 +6,9 @@ import {
   type BridgeToMcpMessage,
   type ExtensionSettings,
   type McpToBridgeMessage
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 import {
+  LEGACY_STORAGE_KEY_SETTINGS,
   PORT_NAME_SIDEPANEL,
   STORAGE_KEY_SETTINGS,
   type ActiveTabInfo,
@@ -49,8 +50,14 @@ function mergeSettings(raw?: Partial<ExtensionSettings>): ExtensionSettings {
 }
 
 async function loadSettings(): Promise<ExtensionSettings> {
-  const data = await chrome.storage.local.get(STORAGE_KEY_SETTINGS);
-  currentSettings = mergeSettings(data[STORAGE_KEY_SETTINGS] as Partial<ExtensionSettings> | undefined);
+  const data = await chrome.storage.local.get([STORAGE_KEY_SETTINGS, LEGACY_STORAGE_KEY_SETTINGS]);
+  const raw = (data[STORAGE_KEY_SETTINGS] ?? data[LEGACY_STORAGE_KEY_SETTINGS]) as
+    | Partial<ExtensionSettings>
+    | undefined;
+  currentSettings = mergeSettings(raw);
+  if (!data[STORAGE_KEY_SETTINGS] && data[LEGACY_STORAGE_KEY_SETTINGS]) {
+    await chrome.storage.local.set({ [STORAGE_KEY_SETTINGS]: currentSettings });
+  }
   return currentSettings;
 }
 

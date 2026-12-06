@@ -1,5 +1,5 @@
 import { WebSocket, WebSocketServer } from 'ws';
-import type { BridgeToMcpMessage, McpToBridgeMessage } from '@api-copy/shared';
+import type { BridgeToMcpMessage, McpToBridgeMessage } from '@peek-dock/shared';
 import {
   RequestStore,
   type GetDetailInput,
@@ -53,7 +53,7 @@ export class ApiBridgeRuntime {
   private rpcSeq = 1;
   private closed = false;
 
-  constructor(port = Number(process.env.API_COPY_WS_PORT || 27182), host = '127.0.0.1') {
+  constructor(port = Number(process.env.PEEK_DOCK_WS_PORT || process.env.API_COPY_WS_PORT || 27182), host = '127.0.0.1') {
     this.port = port;
     this.host = host;
   }
@@ -260,7 +260,7 @@ export class ApiBridgeRuntime {
       await this.connectProxy();
     }
     if (!this.proxyClient || this.proxyClient.readyState !== WebSocket.OPEN) {
-      throw new Error(`无法连接到本地 API Copy Hub (ws://${this.host}:${this.port})`);
+      throw new Error(`无法连接到本地 PeekDock Hub (ws://${this.host}:${this.port})`);
     }
 
     const reqId = `rpc_${Date.now()}_${this.rpcSeq++}`;

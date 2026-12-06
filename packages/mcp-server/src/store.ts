@@ -6,7 +6,7 @@ import {
   toApiSummary,
   type ApiRecord,
   type ApiSummary
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 
 export interface ListRequestsInput {
   keyword?: string;

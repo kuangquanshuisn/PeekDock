@@ -1,5 +1,5 @@
 {
-  "name": "api-copy-devtools",
+  "name": "peek-dock",
   "version": "1.0.0",
   "private": true,
   "description": "Chrome Side Panel API copy extension (URL + Request + Response) with optional MCP server bridge",
@@ -7,11 +7,11 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @api-copy/shared && npm run build -w @api-copy/extension && npm run build -w @api-copy/mcp-server",
-    "build:extension": "npm run build -w @api-copy/shared && npm run build -w @api-copy/extension",
-    "build:mcp": "npm run build -w @api-copy/shared && npm run build -w @api-copy/mcp-server",
-    "test": "npm run test -w @api-copy/shared && npm run test -w @api-copy/mcp-server",
-    "typecheck": "npm run typecheck -w @api-copy/shared && npm run typecheck -w @api-copy/extension && npm run typecheck -w @api-copy/mcp-server"
+    "build": "npm run build -w @peek-dock/shared && npm run build -w @peek-dock/extension && npm run build -w @peek-dock/mcp-server",
+    "build:extension": "npm run build -w @peek-dock/shared && npm run build -w @peek-dock/extension",
+    "build:mcp": "npm run build -w @peek-dock/shared && npm run build -w @peek-dock/mcp-server",
+    "test": "npm run test -w @peek-dock/shared && npm run test -w @peek-dock/mcp-server",
+    "typecheck": "npm run typecheck -w @peek-dock/shared && npm run typecheck -w @peek-dock/extension && npm run typecheck -w @peek-dock/mcp-server"
   },
   "engines": {
     "node": ">=20.0.0"

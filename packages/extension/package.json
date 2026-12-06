@@ -1,5 +1,5 @@
 {
-  "name": "@api-copy/extension",
+  "name": "@peek-dock/extension",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@api-copy/shared": "*",
+    "@peek-dock/shared": "*",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

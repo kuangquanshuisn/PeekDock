@@ -145,7 +145,7 @@ npm run build
 }
 ```
 
-> 可通过环境变量 `API_COPY_WS_PORT` 修改默认 WebSocket 端口（默认 `27182`，同时需在插件侧边栏设置中同步调整 `ws://127.0.0.1:<port>`）。
+> 可通过环境变量 `PEEK_DOCK_WS_PORT` 修改默认 WebSocket 端口（默认 `27182`，同时需在插件侧边栏设置中同步调整 `ws://127.0.0.1:<port>`）。
 
 ### 暴露的 MCP 工具（只读）
 

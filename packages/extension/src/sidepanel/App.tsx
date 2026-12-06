@@ -7,7 +7,7 @@ import {
   type ApiRecord,
   type ExtensionSettings,
   type FilterRules
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 import {
   Filter,
   Pin,

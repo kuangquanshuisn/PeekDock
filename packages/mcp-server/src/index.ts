@@ -4,7 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { ApiBridgeRuntime } from './hub.js';
 
-const wsPort = Number(process.env.API_COPY_WS_PORT || 27182);
+const wsPort = Number(process.env.PEEK_DOCK_WS_PORT || process.env.API_COPY_WS_PORT || 27182);
 const bridge = new ApiBridgeRuntime(wsPort);
 
 const server = new McpServer({
@@ -14,7 +14,7 @@ const server = new McpServer({
 
 server.tool(
   'list_requests',
-  '获取用户 Chrome 浏览器 PeekDock 插件实时捕获的接口请求摘要列表（不含大体积入参出参）。当用户提到“浏览器里的接口”、“刚才的请求”、“我标记的接口”、“PeekDock”、“帮我看下页面请求”时，请优先调用此工具，不要让用户手动复制粘贴。拿到目标 id 后再调用 get_request_detail 获取完整 URL、入参和出参。',
+  '获取用户 Chrome 浏览器 PeekDock 插件实时捕获的接口请求摘要列表（不含大体积入参出参）。当用户提到“标记的接口”、“标记的方法”、“标记的api”时，请优先调用此工具，不要让用户手动复制粘贴。拿到目标 id 后再调用 get_request_detail 获取完整 URL、入参和出参。',
   {
     keyword: z.string().optional().describe('按 URL 或路径关键字过滤，如 order/create'),
     method: z.string().optional().describe('按 HTTP 方法过滤，如 GET、POST'),

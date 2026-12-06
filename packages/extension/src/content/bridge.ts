@@ -4,7 +4,7 @@ import {
   WINDOW_MSG_SOURCE_BRIDGE,
   WINDOW_MSG_SOURCE_HOOK,
   type ExtensionSettings
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 import { STORAGE_KEY_SETTINGS } from '../shared/runtime-messages.js';
 
 function pushConfigToMainWorld(settings: ExtensionSettings): void {

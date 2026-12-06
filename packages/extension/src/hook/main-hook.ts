@@ -5,7 +5,7 @@ import {
   WINDOW_MSG_SOURCE_BRIDGE,
   WINDOW_MSG_SOURCE_HOOK,
   type FilterRules
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 
 interface HookConfig {
   enabled: boolean;
@@ -44,7 +44,7 @@ const SKIP_CONTENT_TYPE_RE =
   /^(image|video|audio|font)\/|application\/(octet-stream|pdf|zip|wasm)|text\/event-stream/i;
 
 // 防止重复注入
-const GUARD_KEY = '__API_COPY_MAIN_HOOK_INSTALLED__';
+const GUARD_KEY = '__PEEK_DOCK_MAIN_HOOK_INSTALLED__';
 if (!(window as unknown as Record<string, boolean>)[GUARD_KEY]) {
   (window as unknown as Record<string, boolean>)[GUARD_KEY] = true;
 

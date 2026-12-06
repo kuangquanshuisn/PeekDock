@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
-import type { ApiRecord, BridgeToMcpMessage, McpToBridgeMessage } from '@api-copy/shared';
+import type { ApiRecord, BridgeToMcpMessage, McpToBridgeMessage } from '@peek-dock/shared';
 import { ApiBridgeRuntime } from '../hub.js';
 
 const mockRecord: ApiRecord = {

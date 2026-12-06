@@ -9,7 +9,7 @@ import {
   maskSensitiveData,
   type ApiRecord,
   type CopyPreferences
-} from '@api-copy/shared';
+} from '@peek-dock/shared';
 import { Ban, Bot, Check, ChevronDown, ChevronUp, ClipboardCopy, Target } from 'lucide-react';
 
 interface RequestCardProps {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { FilterRules } from '@api-copy/shared';
+import type { FilterRules } from '@peek-dock/shared';
 import { Plus, X } from 'lucide-react';
 
 interface RulesDrawerProps {

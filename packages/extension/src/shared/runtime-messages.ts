@@ -1,7 +1,8 @@
-import type { ApiRecord, ExtensionSettings } from '@api-copy/shared';
+import type { ApiRecord, ExtensionSettings } from '@peek-dock/shared';
 
-export const STORAGE_KEY_SETTINGS = 'api_copy_settings_v1';
-export const PORT_NAME_SIDEPANEL = 'api_copy_sidepanel';
+export const STORAGE_KEY_SETTINGS = 'peek_dock_settings_v1';
+export const LEGACY_STORAGE_KEY_SETTINGS = 'api_copy_settings_v1';
+export const PORT_NAME_SIDEPANEL = 'peek_dock_sidepanel';
 
 export interface ActiveTabInfo {
   tabId: number;

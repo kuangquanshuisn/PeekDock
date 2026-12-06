@@ -126,8 +126,8 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
 };
 
 /** Hook 注入层与 Content Bridge 通信事件 */
-export const WINDOW_MSG_SOURCE_HOOK = '__API_COPY_EXT_HOOK__';
-export const WINDOW_MSG_SOURCE_BRIDGE = '__API_COPY_EXT_BRIDGE__';
+export const WINDOW_MSG_SOURCE_HOOK = '__PEEK_DOCK_EXT_HOOK__';
+export const WINDOW_MSG_SOURCE_BRIDGE = '__PEEK_DOCK_EXT_BRIDGE__';
 
 /** 插件 <-> 本地 MCP Server WebSocket 协议 */
 export type BridgeToMcpMessage =

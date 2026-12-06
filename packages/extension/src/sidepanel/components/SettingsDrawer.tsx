@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { ExtensionSettings } from '@api-copy/shared';
+import type { ExtensionSettings } from '@peek-dock/shared';
 import { RefreshCw } from 'lucide-react';
 
 interface SettingsDrawerProps {
